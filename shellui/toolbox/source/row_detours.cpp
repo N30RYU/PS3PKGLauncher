@@ -537,7 +537,7 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
     if (folder_game_move(1))
       queue_page_refresh(element, "folder_game");
   } else if (id == "id_folder_game_remove") {
-    if (folder_game_remove())
+    if (folder_game_remove() && folder_draft().active)
       open_folder_page(kFolderGamesPage);
   } else if (id == "id_folder_edit_change_image") {
     if (folder_image_begin_folder())
