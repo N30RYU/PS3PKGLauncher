@@ -792,6 +792,9 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
       if (already_in_folder) {
         add_option_entry(inst, array, "MENU_ID_RENAME_TITLE", "★ Rename",
                          rename_option_uri(title), actionId, subMenu, enable);
+        add_option_entry(inst, array, "MENU_ID_FOLDER_IMAGE", "★ Change Image",
+                         std::string(NAME) + "?FolderImage&titleid=" + title,
+                         actionId, subMenu, true);
         for (const FolderOption &option : folder_actions)
           add_option_entry(inst, array, option.id.c_str(), option.label,
                            option.url, actionId, subMenu, true);
