@@ -1608,6 +1608,7 @@ along with this program; see the file COPYING. If not, see
 
       out.onOptionsKeyDown = function () {
         log("options " + options.titleId);
+        NX.log("folders options", options.titleId);
 
         return press.apply(this, arguments);
       };
