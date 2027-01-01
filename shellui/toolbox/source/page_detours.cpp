@@ -806,6 +806,9 @@ static bool route_boot(MonoString *uri, int opt,
   case FolderUri::OpenDelete:
     open_folder_delete_prompt();
     return true;
+  case FolderUri::OpenOrder:
+    open_folder_page(kFolderOrderPage);
+    return true;
   case FolderUri::NotOurs:
     break;
   }
