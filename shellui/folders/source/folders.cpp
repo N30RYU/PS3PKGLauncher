@@ -947,6 +947,12 @@ FolderUri handle_folder_uri(const std::string &uri) {
     return FolderUri::Done;
   }
 
+  // Start the picker before taking folders_lock: the target validator reads
+  // the persisted folder list under that same mutex.
+  if (action.starts_with("Image"))
+    return folder_image_begin_game(title) ? FolderUri::OpenImage
+                                          : FolderUri::Done;
+
   std::lock_guard<std::mutex> guard(folders_lock);
   std::vector<Folder> folders = load_folders();
   std::string result;
