@@ -27,7 +27,7 @@ bool hook_rn_scripts(MonoImage *image);
 bool home_folders_active();
 bool rn_scripts_adopted();
 
-enum class FolderUri { NotOurs, Done, OpenRename, OpenPick, OpenEdit };
+enum class FolderUri { NotOurs, Done, OpenRename, OpenPick, OpenEdit, OpenImage };
 enum class FolderMenuStep { None, Start, Drop };
 
 struct FolderOption {
