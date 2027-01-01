@@ -269,7 +269,9 @@ std::string folder_image_xml() {
       std::string origin =
           path.find(DATA_DIR "PS5 Folder Manager/images/") == 0
               ? "Internal"
-              : path.substr(0, path.find('/', 5));
+              : (path.starts_with("/mnt/usb") && path.size() > 8
+                     ? "USB" + path.substr(8, 1)
+                     : "External");
       std::string details = origin;
       if (width && height)
         details += " · " + std::to_string(width) + "×" +
