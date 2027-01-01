@@ -33,8 +33,9 @@ along with this program; see the file COPYING. If not, see
 static std::string folder_games(const std::vector<std::string> &titles) {
   constexpr size_t kShown = 4;
   std::string text =
-      std::to_string(titles.size()) + " " +\n      folder_text(titles.size() == 1 ? "game" : "games");
-
+  std::string text =
+      std::to_string(titles.size()) + " " +
+      folder_text(titles.size() == 1 ? "game" : "games");
   for (size_t i = 0; i < titles.size() && i < kShown; i++)
     text += (i ? ", " : " · ") + titles[i];
 
@@ -265,7 +266,7 @@ std::string folder_image_xml() {
 
       std::string origin =
           path.find(DATA_DIR "PS5 Folder Manager/images/") == 0
-              ? "Internal"
+              ? folder_text("internal")
               : (path.starts_with("/mnt/usb") && path.size() > 8
                      ? "USB" + path.substr(8, 1)
                      : folder_text("external"));
@@ -322,7 +323,7 @@ std::string folder_sort_xml() {
 
   if (!draft.active) {
     add_label(doc, list, "id_folder_draft_none",
-              "Choose the game again with Add to Folder in its Options menu.");
+              folder_text("choose_game_again")
     return print_settings_doc(doc);
   }
 
