@@ -159,17 +159,18 @@ std::string folder_text_impl(const char *key) {
       {"folder_label", "Folder", "Carpeta", "Dossier", "Cartella", "Ordner"},
       {"choose_game_again", "Select the game again from Add to Folder in its Options menu.", "Vuelve a seleccionar el juego desde Añadir a carpeta en su menú Opciones.", "Sélectionnez à nouveau le jeu via Ajouter au dossier dans son menu Options.", "Seleziona di nuovo il gioco da Aggiungi alla cartella nel menu Opzioni.", "Wähle das Spiel erneut über Zu Ordner hinzufügen im Optionsmenü."},
   };
-  int language = 1;
-  if (sceSystemServiceParamGetInt(1, &language) != 0)
-    language = 1;
-  int column = 0;
-  switch (language) {
-  case 3: column = 1; break;
-  case 2: column = 2; break;
-  case 5: column = 3; break;
-  case 4: column = 4; break;
-  default: column = 0; break;
-  }
+  static const int column = [] {
+    int language = 1;
+    if (sceSystemServiceParamGetInt(1, &language) != 0)
+      language = 1;
+    switch (language) {
+    case 3: return 1; // Spanish
+    case 2: return 2; // French
+    case 5: return 3; // Italian
+    case 4: return 4; // German
+    default: return 0; // English fallback
+    }
+  }();
   for (const Translation &entry : catalogue) {
     if (strcmp(entry.key, key) != 0)
       continue;
