@@ -149,6 +149,13 @@ std::string folder_text_impl(const char *key) {
       {"move_up_hint", "Move this game one position up.", "Sube este juego una posición.", "Déplacez ce jeu d’une position vers le haut.", "Sposta questo gioco di una posizione in alto.", "Verschiebe dieses Spiel eine Position nach oben."},
       {"move_down_hint", "Move this game one position down.", "Baja este juego una posición.", "Déplacez ce jeu d’une position vers le bas.", "Sposta questo gioco di una posizione in basso.", "Verschiebe dieses Spiel eine Position nach unten."},
       {"remove_from_folder_hint", "Remove this game from the current folder.", "Quita este juego de la carpeta actual.", "Retirez ce jeu du dossier actuel.", "Rimuovi questo gioco dalla cartella attuale.", "Entferne dieses Spiel aus dem aktuellen Ordner."},
+      {"game", "game", "juego", "jeu", "gioco", "Spiel"},
+      {"games", "games", "juegos", "jeux", "giochi", "Spiele"},
+      {"internal", "Internal", "Interno", "Interne", "Interno", "Intern"},
+      {"external", "External", "Externo", "Externe", "Esterno", "Extern"},
+      {"png_images", "PNG images", "Imágenes PNG", "Images PNG", "Immagini PNG", "PNG-Bilder"},
+      {"new", "New", "Nuevo", "Nouveau", "Nuovo", "Neu"},
+      {"edit_folder", "Edit Folder", "Editar carpeta", "Modifier le dossier", "Modifica cartella", "Ordner bearbeiten"},
   };
   int language = 1;
   if (sceSystemServiceParamGetInt(1, &language) != 0)
