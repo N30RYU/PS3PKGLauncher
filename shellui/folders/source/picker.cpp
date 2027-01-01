@@ -26,6 +26,7 @@ along with this program; see the file COPYING. If not, see
 #include "helpers.h"
 
 #include <algorithm>
+#include <cstring>
 #include "toolbox_internal.h"
 
 #ifdef __PROSPERO__
