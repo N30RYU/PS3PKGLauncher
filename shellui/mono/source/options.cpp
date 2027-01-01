@@ -756,15 +756,27 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
     MonoString *action = reinterpret_cast<MonoString *>(no_action.get());
     const std::string suffix = "&titleid=" + folder_title;
 
-    add_option_entry(inst, array, "MENU_ID_FOLDER_IMAGE", "★ Change Folder Image",
-                     std::string(NAME) + "?FolderImage" + suffix, action,
-                     nullptr, true);
-    add_option_entry(inst, array, "MENU_ID_FOLDER_RENAME", "★ Rename Folder",
-                     std::string(NAME) + "?FolderRename" + suffix, action,
-                     nullptr, true);
-    add_option_entry(inst, array, "MENU_ID_FOLDER_DELETE", "★ Delete Folder",
-                     std::string(NAME) + "?FolderDelete" + suffix, action,
-                     nullptr, true);
+    if (folder_title.starts_with("NEXF")) {
+      add_option_entry(inst, array, "MENU_ID_FOLDER_IMAGE",
+                       "★ Change Folder Image",
+                       std::string(NAME) + "?FolderImage" + suffix, action,
+                       nullptr, true);
+      add_option_entry(inst, array, "MENU_ID_FOLDER_RENAME",
+                       "★ Rename Folder",
+                       std::string(NAME) + "?FolderRename" + suffix, action,
+                       nullptr, true);
+      add_option_entry(inst, array, "MENU_ID_FOLDER_DELETE",
+                       "★ Delete Folder",
+                       std::string(NAME) + "?FolderDelete" + suffix, action,
+                       nullptr, true);
+    } else {
+      add_option_entry(inst, array, "MENU_ID_FOLDER_RENAME", "★ Rename Folder",
+                       std::string(NAME) + "?FolderRename" + suffix, action,
+                       nullptr, true);
+      add_option_entry(inst, array, "MENU_ID_FOLDER_DELETE", "★ Delete Folder",
+                       std::string(NAME) + "?FolderDelete" + suffix, action,
+                       nullptr, true);
+    }
     return;
   }
   case FolderMenuStep::Drop:
