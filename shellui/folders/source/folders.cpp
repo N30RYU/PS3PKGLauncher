@@ -2195,6 +2195,7 @@ bool folder_image_begin_game(const std::string &title) {
   folder_image_target_id = title;
   folder_image_source.clear();
   folder_image_entries.clear();
+  folder_image_set_source(-1);
   return true;
 }
 
@@ -2227,6 +2228,7 @@ bool folder_image_begin_folder(const std::string &name) {
   folder_image_target_id = name;
   folder_image_source.clear();
   folder_image_entries.clear();
+  folder_image_set_source(-1);
   return true;
 }
 
