@@ -229,9 +229,6 @@ std::string folder_image_xml() {
   add_label(doc, list, "id_folder_image_sources",
             "Internal images are loaded automatically.");
 
-  add_row(doc, list, "button", "id_folder_image_add_usb",
-          "Add USB Images", "Append valid PNG files from USB0-USB7", nullptr);
-
   std::vector<std::string> images = folder_image_files();
 
   if (images.empty()) {
