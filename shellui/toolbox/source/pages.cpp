@@ -74,7 +74,7 @@ static bool movable_row(const std::string &id) {
   std::string prefix, key;
 
   return payload_row_key(id, prefix, key) || overlay_row_number(id) >= 0 ||
-         id.starts_with(kFolderOrderPrefix);
+         id.starts_with(kFolderOrderPrefix) || id.starts_with(kFolderSlotPrefix);
 }
 
 static std::vector<std::string> live_payload_rows(MonoObject *element) {
@@ -127,6 +127,13 @@ static bool move_payload_row(MonoObject *manager, MonoObject *element,
     const int slot = std::atoi(id.c_str() + strlen(kFolderOrderPrefix));
     if (folder_order_move(slot, up ? -1 : 1))
       queue_page_refresh(element, kFolderOrderKey);
+    return true;
+  }
+
+  if (id.starts_with(kFolderSlotPrefix)) {
+    const int slot = std::atoi(id.c_str() + strlen(kFolderSlotPrefix));
+    if (folder_draft_swap(slot, up ? -1 : 1) >= 0)
+      queue_page_refresh(element, kFolderSortKey);
     return true;
   }
 
