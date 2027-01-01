@@ -947,8 +947,59 @@ FolderUri handle_folder_uri(const std::string &uri) {
     return FolderUri::Done;
   }
 
-  // Start the picker before taking folders_lock: the target validator reads
-  // the persisted folder list under that same mutex.
+  // Virtual folder tiles use a stable synthetic NEXFnnnnn title while
+  // their menu is being built. Resolve it against the current persisted list.
+  if (title.starts_with("NEXF") &&
+      std::all_of(title.begin() + 4, title.end(),
+                  [](unsigned char c) { return std::isdigit(c); })) {
+    const std::vector<FolderSummary> summaries = folder_list();
+    const int slot = std::atoi(title.c_str() + 4) - 1;
+    if (slot < 0 || (size_t)slot >= summaries.size())
+      return FolderUri::Done;
+
+    const std::string folder_name = summaries[slot].name;
+    if (action.starts_with("Image"))
+      return folder_image_begin_folder(folder_name) ? FolderUri::OpenImage
+                                                     : FolderUri::Done;
+
+    if (action.starts_with("Rename")) {
+      request_keyboard(
+          "Rename Folder", folder_name, kMaxNameBytes, 0, true,
+          [folder_name](bool accepted, const std::string &text) {
+            if (!accepted)
+              return;
+            const std::vector<FolderSummary> current = folder_list();
+            for (size_t i = 0; i < current.size(); ++i)
+              if (current[i].name == folder_name) {
+                rename_folder(i, text);
+                return;
+              }
+          });
+      return FolderUri::OpenRename;
+    }
+
+    if (action.starts_with("Delete")) {
+      std::lock_guard<std::mutex> guard(folders_lock);
+      std::vector<Folder> folders = load_folders();
+      auto found = std::find_if(
+          folders.begin(), folders.end(),
+          [&](const Folder &folder) { return folder.name == folder_name; });
+      if (found == folders.end())
+        return FolderUri::Done;
+
+      const int index = (int)std::distance(folders.begin(), found);
+      draft = FolderDraftView{};
+      draft.active = true;
+      draft.edit = true;
+      draft.slot = index;
+      draft.folder = found->name;
+      draft.titles = found->titles;
+      return FolderUri::OpenDelete;
+    }
+  }
+
+  // Start the game picker before taking folders_lock: its validator reads the
+  // persisted folder list under that same mutex.
   if (action.starts_with("Image"))
     return folder_image_begin_game(title) ? FolderUri::OpenImage
                                           : FolderUri::Done;
