@@ -554,6 +554,10 @@ int on_press_detour(MonoObject *Instance, MonoObject *element, MonoObject *e) {
 
     if (folder_game_select(slot))
       open_folder_page(kFolderGamePage);
+  } else if (id == "id_folder_image_add_usb") {
+    for (int usb = 0; usb < 8; ++usb)
+      folder_image_add_usb(usb);
+    queue_page_refresh(element, "folder_image");
   } else if (id == "id_folder_image_source_internal") {
     folder_image_set_source(-1);
     queue_page_refresh(element, "folder_image");
