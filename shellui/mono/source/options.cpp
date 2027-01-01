@@ -774,10 +774,12 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
                        std::string(NAME) + "?FolderOrder" + suffix, action,
                        nullptr, true);
     } else {
-      add_option_entry(inst, array, "MENU_ID_FOLDER_RENAME", "★ Rename Folder",
+      add_option_entry(inst, array, "MENU_ID_FOLDER_RENAME",
+                       ("★ " + folder_text("rename_folder")).c_str(),
                        std::string(NAME) + "?FolderRename" + suffix, action,
                        nullptr, true);
-      add_option_entry(inst, array, "MENU_ID_FOLDER_DELETE", "★ Delete Folder",
+      add_option_entry(inst, array, "MENU_ID_FOLDER_DELETE",
+                       ("★ " + folder_text("delete_folder")).c_str(),
                        std::string(NAME) + "?FolderDelete" + suffix, action,
                        nullptr, true);
     }
