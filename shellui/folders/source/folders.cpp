@@ -156,6 +156,8 @@ std::string folder_text_impl(const char *key) {
       {"png_images", "PNG images", "Imágenes PNG", "Images PNG", "Immagini PNG", "PNG-Bilder"},
       {"new", "New", "Nuevo", "Nouveau", "Nuovo", "Neu"},
       {"edit_folder", "Edit Folder", "Editar carpeta", "Modifier le dossier", "Modifica cartella", "Ordner bearbeiten"},
+      {"folder_label", "Folder", "Carpeta", "Dossier", "Cartella", "Ordner"},
+      {"choose_game_again", "Select the game again from Add to Folder in its Options menu.", "Vuelve a seleccionar el juego desde Añadir a carpeta en su menú Opciones.", "Sélectionnez à nouveau le jeu via Ajouter au dossier dans son menu Options.", "Seleziona di nuovo il gioco da Aggiungi alla cartella nel menu Opzioni.", "Wähle das Spiel erneut über Zu Ordner hinzufügen im Optionsmenü."},
   };
   int language = 1;
   if (sceSystemServiceParamGetInt(1, &language) != 0)
