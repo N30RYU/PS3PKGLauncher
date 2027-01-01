@@ -1389,6 +1389,27 @@ std::vector<FolderSummary> folder_list() {
   return load_folders();
 }
 
+bool folder_order_move(int slot, int delta) {
+  std::lock_guard<std::mutex> guard(folders_lock);
+  if (delta != -1 && delta != 1)
+    return false;
+
+  std::vector<Folder> folders = load_folders();
+  const int target = slot + delta;
+  if (slot < 0 || target < 0 || (size_t)slot >= folders.size() ||
+      (size_t)target >= folders.size())
+    return false;
+
+  std::swap(folders[slot], folders[target]);
+  if (!save_folders_pruning_empty(folders)) {
+    hen_log(ERROR, "[Folders] Could not persist folder order; move rolled back");
+    return false;
+  }
+
+  folders_changed();
+  return true;
+}
+
 void pick_new_folder() {
   std::string title;
   std::string suggested_name;
