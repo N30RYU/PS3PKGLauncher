@@ -97,6 +97,60 @@ std::string search_initial;
 std::string search_result;
 int search_state = -1;
 
+extern "C" int sceSystemServiceParamGetInt(int param_id, int *value);
+
+std::string folder_text(const char *key) {
+  struct Translation {
+    const char *key;
+    const char *en;
+    const char *es;
+    const char *fr;
+    const char *it;
+    const char *de;
+  };
+  static constexpr Translation catalogue[] = {
+      {"add_folder", "Add to Folder", "Añadir a carpeta", "Ajouter au dossier", "Aggiungi alla cartella", "Zu Ordner hinzufügen"},
+      {"add_new_folder", "Add to New Folder", "Añadir a nueva carpeta", "Ajouter à un nouveau dossier", "Aggiungi a nuova cartella", "Zu neuem Ordner hinzufügen"},
+      {"add_existing_folder", "Add to Existing Folder", "Añadir a carpeta existente", "Ajouter à un dossier existant", "Aggiungi a cartella esistente", "Zu vorhandenem Ordner hinzufügen"},
+      {"change_image", "Change Image", "Cambiar imagen", "Changer l’image", "Cambia immagine", "Bild ändern"},
+      {"change_folder_image", "Change Folder Image", "Cambiar imagen de carpeta", "Changer l’image du dossier", "Cambia immagine cartella", "Ordnerbild ändern"},
+      {"rename", "Rename", "Renombrar", "Renommer", "Rinomina", "Umbenennen"},
+      {"rename_folder", "Rename Folder", "Renombrar carpeta", "Renommer le dossier", "Rinomina cartella", "Ordner umbenennen"},
+      {"delete_folder", "Delete Folder", "Eliminar carpeta", "Supprimer le dossier", "Elimina cartella", "Ordner löschen"},
+      {"edit_folder_order", "Edit Folder Order", "Ordenar carpetas", "Réorganiser les dossiers", "Riordina cartelle", "Ordnerreihenfolge ändern"},
+      {"remove_from_folder", "Remove from Folder", "Quitar de la carpeta", "Retirer du dossier", "Rimuovi dalla cartella", "Aus Ordner entfernen"},
+      {"choose_image", "Choose Image", "Elegir imagen", "Choisir une image", "Scegli immagine", "Bild auswählen"},
+      {"internal_images_auto", "Internal images are loaded automatically.", "Las imágenes internas se cargan automáticamente.", "Les images internes sont chargées automatiquement.", "Le immagini interne vengono caricate automaticamente.", "Interne Bilder werden automatisch geladen."},
+      {"add_usb_images", "Add USB Images", "Añadir imágenes USB", "Ajouter des images USB", "Aggiungi immagini USB", "USB-Bilder hinzufügen"},
+      {"no_images", "No valid PNG images found.", "No se encontraron imágenes PNG válidas.", "Aucune image PNG valide trouvée.", "Nessuna immagine PNG valida trovata.", "Keine gültigen PNG-Bilder gefunden."},
+      {"use_l1_r1", "Use L1/R1 to move folders. Changes are saved immediately.", "Usa L1/R1 para mover carpetas. Los cambios se guardan al instante.", "Utilisez L1/R1 pour déplacer les dossiers. Les changements sont enregistrés immédiatement.", "Usa L1/R1 per spostare le cartelle. Le modifiche vengono salvate subito.", "Mit L1/R1 Ordner verschieben. Änderungen werden sofort gespeichert."},
+      {"select_image", "Select Image", "Seleccionar imagen", "Sélectionner l’image", "Seleziona immagine", "Bild auswählen"},
+      {"back", "Back", "Volver", "Retour", "Indietro", "Zurück"},
+      {"restore_original", "Restore Original", "Restaurar original", "Restaurer l’original", "Ripristina originale", "Original wiederherstellen"},
+      {"delete", "Delete", "Eliminar", "Supprimer", "Elimina", "Löschen"},
+      {"cancel", "Cancel", "Cancelar", "Annuler", "Annulla", "Abbrechen"},
+      {"delete_folder_body", "This deletes only the virtual folder and preserves its custom image. Installed games and their data will not be deleted.", "Esto elimina solo la carpeta virtual y conserva su imagen personalizada. No se eliminarán los juegos instalados ni sus datos.", "Seul le dossier virtuel sera supprimé et son image personnalisée conservée. Les jeux installés et leurs données ne seront pas supprimés.", "Verrà eliminata solo la cartella virtuale e l’immagine personalizzata sarà conservata. I giochi installati e i relativi dati non verranno eliminati.", "Nur der virtuelle Ordner wird gelöscht; sein benutzerdefiniertes Bild bleibt erhalten. Installierte Spiele und ihre Daten werden nicht gelöscht."},
+  };
+  int language = 1;
+  if (sceSystemServiceParamGetInt(1, &language) != 0)
+    language = 1;
+  int column = 0;
+  switch (language) {
+  case 3: column = 1; break;
+  case 2: column = 2; break;
+  case 5: column = 3; break;
+  case 4: column = 4; break;
+  default: column = 0; break;
+  }
+  for (const Translation &entry : catalogue) {
+    if (strcmp(entry.key, key) != 0)
+      continue;
+    const char *values[] = {entry.en, entry.es, entry.fr, entry.it, entry.de};
+    return values[column];
+  }
+  return key ? key : "";
+}
+
 bool valid_title(const std::string &id) {
   if (id.size() != 9 || id == "NPXS40071" || id == "NPXS40139")
     return false;
