@@ -366,7 +366,7 @@ MonoObject *current_setting_page() {
 }
 
 
-static void open_folder_delete_prompt() {
+void open_folder_delete_prompt() {
   if (folder_delete_dialog)
     return;
 
