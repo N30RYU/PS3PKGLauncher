@@ -99,7 +99,7 @@ int search_state = -1;
 
 extern "C" int sceSystemServiceParamGetInt(int param_id, int *value);
 
-std::string folder_text(const char *key) {
+std::string folder_text_impl(const char *key) {
   struct Translation {
     const char *key;
     const char *en;
@@ -946,6 +946,8 @@ void run_go_home() {
              reinterpret_cast<MonoString *>(none.get()));
 }
 }
+
+std::string folder_text(const char *key) { return folder_text_impl(key); }
 
 std::vector<FolderOption> folder_options(const std::string &title) {
   std::vector<FolderOption> options;
