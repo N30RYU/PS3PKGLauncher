@@ -226,17 +226,11 @@ std::string folder_image_xml() {
   XMLElement *list =
       begin_settings_doc(doc, "id_folder_image", "Choose Image");
 
-  add_label(doc, list, "id_folder_image_sources", "Image Source");
+  add_label(doc, list, "id_folder_image_sources",
+            "Internal images are loaded automatically.");
 
-  add_row(doc, list, "button", "id_folder_image_source_internal",
-          "Internal Storage", "PS5 Folder Manager/images", nullptr);
-
-  for (int i = 0; i < 8; i++) {
-    add_row(doc, list, "button",
-            "id_folder_image_source_usb_" + std::to_string(i),
-            "USB " + std::to_string(i),
-            "Root directory only", nullptr);
-  }
+  add_row(doc, list, "button", "id_folder_image_add_usb",
+          "Add USB Images", "Append valid PNG files from USB0-USB7", nullptr);
 
   std::vector<std::string> images = folder_image_files();
 
