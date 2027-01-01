@@ -290,6 +290,32 @@ std::string folder_image_xml() {
   return print_settings_doc(doc);
 }
 
+std::string folder_order_xml() {
+  XMLDocument doc;
+  XMLElement *list =
+      begin_settings_doc(doc, "id_folder_order", "Edit Folder Order");
+  const std::vector<FolderSummary> folders = folder_list();
+
+  add_label(doc, list, "id_folder_order_hint",
+            "Use L1/R1 to move folders. Changes are saved immediately.");
+
+  for (size_t i = 0; i < folders.size(); ++i) {
+    const FolderSummary &folder = folders[i];
+    XMLElement *row =
+        add_row(doc, list, "button",
+                std::string(kFolderOrderPrefix) + std::to_string(i),
+                folder.name,
+                std::to_string(folder.titles.size()) +
+                    (folder.titles.size() == 1 ? " game" : " games"),
+                nullptr);
+    const std::string icon = folder_icon(folder.titles, folder.name);
+    if (!icon.empty())
+      row->SetAttribute("icon", icon.c_str());
+  }
+
+  return print_settings_doc(doc);
+}
+
 std::string folder_sort_xml() {
   XMLDocument doc;
   FolderDraftView draft = folder_draft();
