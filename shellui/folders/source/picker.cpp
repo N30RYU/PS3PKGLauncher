@@ -33,7 +33,7 @@ along with this program; see the file COPYING. If not, see
 static std::string folder_games(const std::vector<std::string> &titles) {
   constexpr size_t kShown = 4;
   std::string text =
-      std::to_string(titles.size()) + (titles.size() == 1 ? " game" : " games");
+      std::to_string(titles.size()) + " " +\n      folder_text(titles.size() == 1 ? "game" : "games");
 
   for (size_t i = 0; i < titles.size() && i < kShown; i++)
     text += (i ? ", " : " · ") + titles[i];
@@ -236,7 +236,7 @@ std::string folder_image_xml() {
               folder_text("no_images"));
   } else {
     add_label(doc, list, "id_folder_image_files",
-              std::to_string(images.size()) + " PNG image(s)");
+              std::to_string(images.size()) + " " + folder_text("png_images"));
 
     for (size_t i = 0; i < images.size(); i++) {
       const std::string &path = images[i];
@@ -268,7 +268,7 @@ std::string folder_image_xml() {
               ? "Internal"
               : (path.starts_with("/mnt/usb") && path.size() > 8
                      ? "USB" + path.substr(8, 1)
-                     : "External");
+                     : folder_text("external"));
       std::string details = origin;
       if (width && height)
         details += " · " + std::to_string(width) + "×" +
@@ -318,7 +318,7 @@ std::string folder_sort_xml() {
   FolderDraftView draft = folder_draft();
   XMLElement *list =
       begin_settings_doc(doc, kFolderSortPage,
-                         draft.edit ? folder_text("edit_folder_order") : folder_text("add_existing_folder"));
+                         draft.edit ? folder_text("edit_folder") : folder_text("add_existing_folder"));
 
   if (!draft.active) {
     add_label(doc, list, "id_folder_draft_none",
@@ -328,7 +328,7 @@ std::string folder_sort_xml() {
 
   for (size_t i = 0; i < draft.titles.size(); i++) {
     const std::string &title = draft.titles[i];
-    std::string second = title + (title == draft.added ? " · New" : "");
+    std::string second = title + (title == draft.added ? " · " + folder_text("new") : "");
     XMLElement *row =
         add_row(doc, list, "button", kFolderSlotPrefix + std::to_string(i),
                 title_name(title), second, nullptr);
