@@ -301,7 +301,7 @@ std::string folder_order_xml() {
     const FolderSummary &folder = folders[i];
     XMLElement *row =
         add_row(doc, list, "button",
-                std::string(kFolderOrderPrefix) + std::to_string(i),
+                std::string(kFolderOrderPrefix) + folder_custom_name(folder.name),
                 folder.name,
                 std::to_string(folder.titles.size()) + " " +
                     folder_text(folder.titles.size() == 1 ? "game" : "games"),
