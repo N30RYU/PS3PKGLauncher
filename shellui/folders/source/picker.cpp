@@ -247,9 +247,41 @@ std::string folder_image_xml() {
       const std::string name =
           slash == std::string::npos ? path : path.substr(slash + 1);
 
-      add_row(doc, list, "button",
-              "id_folder_image_file_" + std::to_string(i),
-              name, "Select this image", nullptr);
+      struct stat file_stat {};
+      const bool has_stat = stat(path.c_str(), &file_stat) == 0;
+      uint32_t width = 0, height = 0;
+      int fd = open(path.c_str(), O_RDONLY);
+      uint8_t header[24] = {};
+      if (fd >= 0) {
+        const ssize_t got = read(fd, header, sizeof(header));
+        close(fd);
+        if (got == (ssize_t)sizeof(header) &&
+            !memcmp(header, "\\x89PNG\\r\\n\\x1a\\n", 8)) {
+          width = (uint32_t(header[16]) << 24) |
+                  (uint32_t(header[17]) << 16) |
+                  (uint32_t(header[18]) << 8) | header[19];
+          height = (uint32_t(header[20]) << 24) |
+                   (uint32_t(header[21]) << 16) |
+                   (uint32_t(header[22]) << 8) | header[23];
+        }
+      }
+
+      std::string origin =
+          path.find(DATA_DIR "PS5 Folder Manager/images/") == 0
+              ? "Internal"
+              : path.substr(0, path.find('/', 5));
+      std::string details = origin;
+      if (width && height)
+        details += " · " + std::to_string(width) + "×" +
+                   std::to_string(height);
+      if (has_stat)
+        details += " · " + human_size((uint64_t)file_stat.st_size);
+
+      XMLElement *row =
+          add_row(doc, list, "button",
+                  "id_folder_image_file_" + std::to_string(i),
+                  name, details, nullptr);
+      row->SetAttribute("icon", path.c_str());
     }
   }
 
