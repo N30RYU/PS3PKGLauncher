@@ -779,6 +779,30 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
     MonoRoot array_root(array), sub_root(subMenu);
     MonoRoot action_root(reinterpret_cast<MonoObject *>(actionId));
 
+    if (!title.empty() && home_folders_active()) {
+      const std::vector<FolderOption> folder_actions = folder_options(title);
+      const bool already_in_folder =
+          std::any_of(folder_actions.begin(), folder_actions.end(),
+                      [](const FolderOption &option) {
+                        return option.id == "MENU_ID_FOLDER_REMOVE";
+                      });
+
+      // PFM owns the contextual game menu: preserve nexHEN's native rename
+      // implementation, but do not expose unrelated update/cheat actions.
+      if (already_in_folder) {
+        add_option_entry(inst, array, "MENU_ID_RENAME_TITLE", "★ Rename",
+                         rename_option_uri(title), actionId, subMenu, enable);
+        for (const FolderOption &option : folder_actions)
+          add_option_entry(inst, array, option.id.c_str(), option.label,
+                           option.url, actionId, subMenu, true);
+      } else {
+        for (const FolderOption &option : folder_actions)
+          add_option_entry(inst, array, option.id.c_str(), option.label,
+                           option.url, actionId, subMenu, true);
+      }
+      return;
+    }
+
     add_option_entry(inst, array, "MENU_ID_CHEATS", "★ Cheats & Patches",
                      std::string(NAME) + "?Cheats" +
                          (title.empty() ? "" : "&titleid=" + title),
@@ -793,11 +817,6 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
                        "psappinst:pat-uninstall?titleid=" + title, actionId,
                        subMenu, enable);
     }
-
-    if (!title.empty() && home_folders_active())
-      for (const FolderOption &option : folder_options(title))
-        add_option_entry(inst, array, option.id.c_str(), option.label,
-                         option.url, actionId, subMenu, true);
 
     return;
   }
