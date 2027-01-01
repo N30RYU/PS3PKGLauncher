@@ -2409,6 +2409,73 @@ std::vector<std::string> folder_image_files() {
   return folder_image_entries;
 }
 
+bool folder_image_restore() {
+  if (folder_image_target == 1) {
+    const std::string title = folder_image_target_id;
+    if (!valid_title(title))
+      return false;
+
+    const std::string source = std::string(kPfmGames) + title + ".png";
+    struct stat source_stat {};
+    if (lstat(source.c_str(), &source_stat) == 0) {
+      if (!S_ISREG(source_stat.st_mode))
+        return false;
+
+      if ((mkdir(kPfmRoot, 0777) != 0 && errno != EEXIST) ||
+          (mkdir(kPfmImages, 0777) != 0 && errno != EEXIST))
+        return false;
+      chmod(kPfmRoot, 0777);
+      chmod(kPfmImages, 0777);
+
+      bool preserved = false;
+      for (unsigned suffix = 0; suffix <= 9999; ++suffix) {
+        const std::string name =
+            title + (suffix ? "_" + std::to_string(suffix) : "") + ".png";
+        const std::string destination = std::string(kPfmImages) + name;
+        if (rename(source.c_str(), destination.c_str()) == 0) {
+          preserved = true;
+          break;
+        }
+        if (errno != EEXIST)
+          return false;
+      }
+      if (!preserved)
+        return false;
+    } else if (errno != ENOENT) {
+      return false;
+    }
+
+    restore_title_name(title);
+  } else if (folder_image_target == 2) {
+    const std::string safe = folder_custom_name(folder_image_target_id);
+    if (safe.empty())
+      return false;
+
+    const std::vector<FolderSummary> folders = folder_list();
+    if (std::none_of(folders.begin(), folders.end(),
+                     [&](const FolderSummary &folder) {
+                       return folder.name == folder_image_target_id;
+                     }))
+      return false;
+
+    const std::string custom = std::string(kPfmFolders) + safe + ".png";
+    if (unlink(custom.c_str()) != 0 && errno != ENOENT)
+      return false;
+  } else {
+    return false;
+  }
+
+  hen_log(INFO, "[Folders] Restored original image for %s",
+          folder_image_target_id.c_str());
+  folder_image_target = 0;
+  folder_image_target_id.clear();
+  folder_image_entries.clear();
+  folder_image_source.clear();
+  refresh_game_icons();
+  refresh_home_folders();
+  return true;
+}
+
 bool folder_image_select(size_t index) {
   if (index >= folder_image_entries.size() ||
       (folder_image_target != 1 && folder_image_target != 2))
