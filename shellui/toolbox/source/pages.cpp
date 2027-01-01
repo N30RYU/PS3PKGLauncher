@@ -670,15 +670,15 @@ void sync_footer_hints() {
 
   const bool folder_image = page == "id_folder_image";
   set_scene_hint(scene.get(), "Square",
-                 folder_image ? "Add USB Images"
+                 folder_image ? folder_text("add_usb_images").c_str()
                  : !queue_target(id).empty() ? "Remove"
                                               : nullptr);
   set_scene_hint(scene.get(), "Cross",
-                 folder_image ? "Select Image" : nullptr);
+                 folder_image ? folder_text("select_image").c_str() : nullptr);
   set_scene_hint(scene.get(), "Circle",
-                 folder_image ? "Back" : nullptr);
+                 folder_image ? folder_text("back").c_str() : nullptr);
   set_scene_hint(scene.get(), "Triangle",
-                 folder_image ? "Restore Original" : nullptr);
+                 folder_image ? folder_text("restore_original").c_str() : nullptr);
   set_scene_hint(scene.get(), "L1",
                  tabs     ? "Previous File"
                  : wanted ? "Move Up"
