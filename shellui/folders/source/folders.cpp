@@ -50,6 +50,8 @@ along with this program; see the file COPYING. If not, see
 
 using json = nlohmann::json;
 
+extern "C" int sceSystemServiceParamGetInt(int param_id, int *value);
+
 namespace {
 constexpr char kUriPrefix[] = NAME "?Folder";
 constexpr size_t kMaxFolders = 16;
@@ -96,8 +98,6 @@ std::mutex search_lock;
 std::string search_initial;
 std::string search_result;
 int search_state = -1;
-
-extern "C" int sceSystemServiceParamGetInt(int param_id, int *value);
 
 std::string folder_text_impl(const char *key) {
   struct Translation {
