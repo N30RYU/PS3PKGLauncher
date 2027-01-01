@@ -50,7 +50,6 @@ along with this program; see the file COPYING. If not, see
 
 using json = nlohmann::json;
 
-extern "C" int sceSystemServiceParamGetInt(int param_id, int *value);
 
 namespace {
 constexpr char kUriPrefix[] = NAME "?Folder";
