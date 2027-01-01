@@ -1479,15 +1479,22 @@ std::vector<FolderSummary> folder_list() {
   return load_folders();
 }
 
-bool folder_order_move(int slot, int delta) {
+bool folder_order_move(const std::string &safe_name, int delta) {
   std::lock_guard<std::mutex> guard(folders_lock);
-  if (delta != -1 && delta != 1)
+  if (safe_name.empty() || delta != -1 && delta != 1)
     return false;
 
   std::vector<Folder> folders = load_folders();
+  auto current = std::find_if(
+      folders.begin(), folders.end(), [&](const Folder &folder) {
+        return folder_custom_name(folder.name) == safe_name;
+      });
+  if (current == folders.end())
+    return false;
+
+  const int slot = (int)std::distance(folders.begin(), current);
   const int target = slot + delta;
-  if (slot < 0 || target < 0 || (size_t)slot >= folders.size() ||
-      (size_t)target >= folders.size())
+  if (target < 0 || (size_t)target >= folders.size())
     return false;
 
   std::swap(folders[slot], folders[target]);
