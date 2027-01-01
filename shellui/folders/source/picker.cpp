@@ -97,7 +97,7 @@ std::string folder_edit_xml() {
   XMLDocument doc;
   FolderDraftView draft = folder_draft();
   XMLElement *list =
-      begin_settings_doc(doc, "id_folder_edit", folder_text("edit_folder_order"));
+      begin_settings_doc(doc, "id_folder_edit", folder_text("edit_folder"));
 
   if (!draft.active || !draft.edit) {
     add_label(doc, list, "id_folder_edit_inactive",
@@ -106,7 +106,7 @@ std::string folder_edit_xml() {
   }
 
   add_label(doc, list, "id_folder_edit_name",
-            "Folder: " + draft.folder);
+            folder_text("folder_label") + ": " + draft.folder);
 
   add_row(doc, list, "button", "id_folder_edit_rename",
           folder_text("rename_folder"), draft.folder, nullptr);
@@ -119,8 +119,8 @@ std::string folder_edit_xml() {
           nullptr);
 
   add_row(doc, list, "button", "id_folder_edit_delete",
-          "Delete Folder",
-          "Deletes only this virtual folder. Installed games are not deleted.",
+          folder_text("delete_folder"),
+          folder_text("delete_folder_body"),
           nullptr);
 
   add_label(doc, list, "id_folder_edit_games",
