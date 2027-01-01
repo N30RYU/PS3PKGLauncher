@@ -68,6 +68,7 @@ inline constexpr char kFolderSlotPrefix[] = "id_folder_slot_";
 inline constexpr char kScriptGlobal[] =
     "(typeof globalThis !== \"undefined\" ? globalThis : this)";
 
+std::string folder_text(const char *key);
 std::vector<FolderOption> folder_options(const std::string &title);
 FolderUri handle_folder_uri(const std::string &uri);
 FolderMenuStep folder_menu_step(const std::string &title,
