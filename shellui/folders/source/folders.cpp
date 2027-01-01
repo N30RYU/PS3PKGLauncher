@@ -1494,23 +1494,38 @@ std::string folder_game_selected() {
 bool folder_game_move(int delta) {
   std::lock_guard<std::mutex> guard(folders_lock);
 
-  if (!draft.active || !draft.edit || selected_folder_game.empty() ||
-      (delta != -1 && delta != 1))
+  if (!draft.active || !draft.edit || draft.folder.empty() ||
+      selected_folder_game.empty() || (delta != -1 && delta != 1))
     return false;
 
   auto it = std::find(draft.titles.begin(), draft.titles.end(),
                       selected_folder_game);
-
   if (it == draft.titles.end())
     return false;
 
-  int slot = (int)std::distance(draft.titles.begin(), it);
-  int target = slot + delta;
-
+  const int slot = (int)std::distance(draft.titles.begin(), it);
+  const int target = slot + delta;
   if (target < 0 || (size_t)target >= draft.titles.size())
     return false;
 
+  std::vector<Folder> folders = load_folders();
+  auto folder = std::find_if(folders.begin(), folders.end(),
+                             [&](const Folder &item) {
+                               return item.name == draft.folder;
+                             });
+  if (folder == folders.end())
+    return false;
+
   std::swap(draft.titles[slot], draft.titles[target]);
+  folder->titles = draft.titles;
+
+  if (!save_folders_pruning_empty(folders)) {
+    std::swap(draft.titles[slot], draft.titles[target]);
+    hen_log(ERROR, "[Folders] Could not persist game order; move rolled back");
+    return false;
+  }
+
+  folders_changed();
   return true;
 }
 
