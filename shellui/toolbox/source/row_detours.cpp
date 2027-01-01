@@ -374,10 +374,9 @@ void open_folder_delete_prompt() {
     return;
 
   MonoObject *dialog = show_message_dialog(
-      current_setting_page(), "Delete Folder",
-      "This deletes only the virtual folder and preserves its custom image. "
-      "Installed games and their data will not be deleted.",
-      "Delete", "Cancel");
+      current_setting_page(), folder_text("delete_folder").c_str(),
+      folder_text("delete_folder_body").c_str(),
+      folder_text("delete").c_str(), folder_text("cancel").c_str());
 
   if (!dialog) {
     folder_delete_cancel();
