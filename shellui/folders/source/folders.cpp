@@ -2253,37 +2253,17 @@ bool folder_image_begin_folder() {
          folder_image_begin_folder(current.folder);
 }
 
-void folder_image_set_source(int usb_index) {
-  folder_image_entries.clear();
-
-  if (usb_index < 0) {
-    folder_image_source =
-        DATA_DIR "PS5 Folder Manager/images/";
-  } else {
-    if (usb_index > 7) {
-      folder_image_source.clear();
-      return;
-    }
-
-    folder_image_source =
-        "/mnt/usb" + std::to_string(usb_index) + "/";
-  }
-
-  struct stat directory {};
-  if (stat(folder_image_source.c_str(), &directory) ||
-      !S_ISDIR(directory.st_mode)) {
-    folder_image_source.clear();
+static void append_folder_image_directory(const std::string &directory) {
+  struct stat directory_stat {};
+  if (stat(directory.c_str(), &directory_stat) ||
+      !S_ISDIR(directory_stat.st_mode))
     return;
-  }
 
   std::vector<std::string> names;
-  if (!list_dir(folder_image_source, names)) {
-    folder_image_source.clear();
+  if (!list_dir(directory, names))
     return;
-  }
 
   std::sort(names.begin(), names.end());
-
   for (const std::string &name : names) {
     if (name.size() < 5 || name[0] == '.')
       continue;
@@ -2291,24 +2271,59 @@ void folder_image_set_source(int usb_index) {
     std::string extension = name.substr(name.size() - 4);
     std::transform(extension.begin(), extension.end(), extension.begin(),
                    [](unsigned char c) { return std::tolower(c); });
-
     if (extension != ".png")
       continue;
 
-    const std::string path = folder_image_source + name;
-    struct stat st {};
-
-    if (stat(path.c_str(), &st) || !S_ISREG(st.st_mode))
+    const std::string path = directory + name;
+    struct stat candidate {};
+    if (stat(path.c_str(), &candidate) || !S_ISREG(candidate.st_mode) ||
+        candidate.st_size <= 0 ||
+        candidate.st_size > 64 * 1024 * 1024 || !valid_png(path))
       continue;
 
-    if (!st.st_size || st.st_size > 64 * 1024 * 1024)
-      continue;
+    bool duplicate = false;
+    for (const std::string &existing : folder_image_entries) {
+      if (existing == path) {
+        duplicate = true;
+        break;
+      }
+      struct stat previous {};
+      if (stat(existing.c_str(), &previous) == 0 &&
+          previous.st_dev == candidate.st_dev &&
+          previous.st_ino == candidate.st_ino) {
+        duplicate = true;
+        break;
+      }
+    }
 
-    if (valid_png(path))
+    if (!duplicate)
       folder_image_entries.push_back(path);
   }
 }
 
+void folder_image_set_source(int usb_index) {
+  folder_image_entries.clear();
+
+  if (usb_index < 0) {
+    folder_image_source = DATA_DIR "PS5 Folder Manager/images/";
+  } else {
+    if (usb_index > 7) {
+      folder_image_source.clear();
+      return;
+    }
+    folder_image_source = "/mnt/usb" + std::to_string(usb_index) + "/";
+  }
+
+  append_folder_image_directory(folder_image_source);
+}
+
+void folder_image_add_usb(int usb_index) {
+  if (usb_index < 0 || usb_index > 7)
+    return;
+
+  const std::string directory = "/mnt/usb" + std::to_string(usb_index) + "/";
+  append_folder_image_directory(directory);
+}
 std::vector<std::string> folder_image_files() {
   return folder_image_entries;
 }
