@@ -143,7 +143,7 @@ std::string folder_games_xml() {
   }
 
   add_label(doc, list, "id_folder_games_folder",
-            "Folder: " + draft.folder);
+            folder_text("folder_label") + ": " + draft.folder);
 
   const auto custom_names = load_title_names();
 
