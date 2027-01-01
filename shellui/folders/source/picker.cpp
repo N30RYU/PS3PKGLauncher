@@ -322,7 +322,7 @@ std::string folder_sort_xml() {
 
   if (!draft.active) {
     add_label(doc, list, "id_folder_draft_none",
-              folder_text("choose_game_again")
+              folder_text("choose_game_again"));
     return print_settings_doc(doc);
   }
 
