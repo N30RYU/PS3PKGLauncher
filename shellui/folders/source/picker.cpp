@@ -256,7 +256,7 @@ std::string folder_image_xml() {
         const ssize_t got = read(fd, header, sizeof(header));
         close(fd);
         if (got == (ssize_t)sizeof(header) &&
-            !memcmp(header, "\\x89PNG\\r\\n\\x1a\\n", 8)) {
+            !memcmp(header, "\x89PNG\r\n\x1a\n", 8)) {
           width = (uint32_t(header[16]) << 24) |
                   (uint32_t(header[17]) << 16) |
                   (uint32_t(header[18]) << 8) | header[19];
