@@ -1517,17 +1517,48 @@ bool folder_game_move(int delta) {
 bool folder_game_remove() {
   std::lock_guard<std::mutex> guard(folders_lock);
 
-  if (!draft.active || !draft.edit || selected_folder_game.empty())
+  if (!draft.active || !draft.edit || draft.folder.empty() ||
+      selected_folder_game.empty())
     return false;
 
   auto it = std::find(draft.titles.begin(), draft.titles.end(),
                       selected_folder_game);
-
   if (it == draft.titles.end())
     return false;
 
-  draft.titles.erase(it);
+  std::vector<Folder> folders = load_folders();
+  int index = -1;
+  for (size_t i = 0; i < folders.size(); i++)
+    if (folders[i].name == draft.folder) {
+      index = (int)i;
+      break;
+    }
+
+  if (index < 0)
+    return false;
+
+  const std::string removed = selected_folder_game;
+  std::vector<std::string> updated = draft.titles;
+  std::erase(updated, removed);
+  folders[index].titles = updated;
+
+  if (!save_folders_pruning_empty(folders)) {
+    hen_log(ERROR, "[Folders] Could not persist removal of %s; keeping it",
+            removed.c_str());
+    return false;
+  }
+
+  draft.titles = std::move(updated);
   selected_folder_game.clear();
+
+  if (draft.titles.empty()) {
+    draft = FolderDraftView{};
+    close_folder_pages(1);
+  }
+
+  folders_changed();
+  hen_log(INFO, "[Folders] Removed %s and saved folder immediately",
+          removed.c_str());
   return true;
 }
 
@@ -1992,15 +2023,34 @@ bool folder_game_restore_selected() {
 
 int folder_draft_swap(int slot, int delta) {
   std::lock_guard<std::mutex> guard(folders_lock);
-  int count = (int)draft.titles.size();
-  int target = slot + delta;
+  const int count = (int)draft.titles.size();
+  const int target = slot + delta;
 
   if (!draft.active || slot < 0 || slot >= count || target < 0 ||
       target >= count)
     return -1;
 
-  std::swap(draft.titles[slot], draft.titles[target]);
+  std::vector<Folder> folders = load_folders();
+  int index = -1;
+  for (size_t i = 0; i < folders.size(); i++)
+    if (folders[i].name == draft.folder) {
+      index = (int)i;
+      break;
+    }
 
+  if (index < 0)
+    return -1;
+
+  std::swap(draft.titles[slot], draft.titles[target]);
+  folders[index].titles = draft.titles;
+
+  if (!save_folders_pruning_empty(folders)) {
+    std::swap(draft.titles[slot], draft.titles[target]);
+    hen_log(ERROR, "[Folders] Could not persist folder order; move rolled back");
+    return -1;
+  }
+
+  folders_changed();
   return target;
 }
 
