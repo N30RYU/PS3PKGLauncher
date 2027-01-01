@@ -124,8 +124,8 @@ static bool move_payload_row(MonoObject *manager, MonoObject *element,
     return false;
 
   if (id.starts_with(kFolderOrderPrefix)) {
-    const int slot = std::atoi(id.c_str() + strlen(kFolderOrderPrefix));
-    if (folder_order_move(slot, up ? -1 : 1))
+    const std::string safe_name = id.substr(strlen(kFolderOrderPrefix));
+    if (folder_order_move(safe_name, up ? -1 : 1))
       queue_page_refresh(element, kFolderOrderKey);
     return true;
   }
