@@ -44,6 +44,7 @@ along with this program; see the file COPYING. If not, see
 #include <map>
 #include <mutex>
 #include <set>
+#include <unistd.h>
 
 #ifdef __PROSPERO__
 
@@ -2123,14 +2124,22 @@ bool folder_matches_pick(const FolderSummary &folder) {
 
 
 bool folder_image_begin_game(const std::string &title) {
-  FolderDraftView current = folder_draft();
-
-  if (!current.active || !current.edit || !valid_title(title))
+  if (!valid_title(title))
     return false;
 
-  if (std::find(current.titles.begin(), current.titles.end(), title) ==
-      current.titles.end())
+  bool installed_in_folder = false;
+  for (const FolderSummary &folder : folder_list())
+    if (std::find(folder.titles.begin(), folder.titles.end(), title) !=
+        folder.titles.end()) {
+      installed_in_folder = true;
+      break;
+    }
+
+  if (!installed_in_folder) {
+    hen_log(WARN, "[Folders] Refusing custom image for game outside PFM: %s",
+            title.c_str());
     return false;
+  }
 
   folder_image_target = 1;
   folder_image_target_id = title;
@@ -2139,31 +2148,42 @@ bool folder_image_begin_game(const std::string &title) {
   return true;
 }
 
-bool folder_image_begin_folder() {
-  FolderDraftView current = folder_draft();
-
-  if (!current.active || !current.edit || current.folder.empty())
+bool folder_image_begin_folder(const std::string &name) {
+  if (name.empty())
     return false;
 
-  const std::string safe = folder_custom_name(current.folder);
+  const std::vector<FolderSummary> folders = folder_list();
+  auto found = std::find_if(folders.begin(), folders.end(),
+                            [&](const FolderSummary &folder) {
+                              return folder.name == name;
+                            });
+  if (found == folders.end())
+    return false;
+
+  const std::string safe = folder_custom_name(name);
   if (safe.empty())
     return false;
 
-  for (const FolderSummary &folder : folder_list()) {
-    if (folder.name != current.folder &&
-        folder_custom_name(folder.name) == safe) {
+  for (const FolderSummary &folder : folders) {
+    if (folder.name != name && folder_custom_name(folder.name) == safe) {
       hen_log(WARN,
               "[Folders] Image name collision between '%s' and '%s'",
-              current.folder.c_str(), folder.name.c_str());
+              name.c_str(), folder.name.c_str());
       return false;
     }
   }
 
   folder_image_target = 2;
-  folder_image_target_id = current.folder;
+  folder_image_target_id = name;
   folder_image_source.clear();
   folder_image_entries.clear();
   return true;
+}
+
+bool folder_image_begin_folder() {
+  const FolderDraftView current = folder_draft();
+  return current.active && current.edit &&
+         folder_image_begin_folder(current.folder);
 }
 
 void folder_image_set_source(int usb_index) {
@@ -2284,11 +2304,38 @@ bool folder_image_select(size_t index) {
   mkdir(directory.c_str(), 0777);
   chmod(directory.c_str(), 0777);
 
-  if (!write_asset(destination.c_str(), data.data(), data.size(), true))
+  // Write beside the destination and atomically replace it only after
+  // the complete PNG has been flushed and validated. The previous icon stays
+  // untouched if any step before rename fails.
+  const std::string temporary =
+      destination + ".pfm-tmp-" + std::to_string((unsigned)getpid());
+  int output = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL, 0666);
+  if (output < 0)
     return false;
 
+  bool write_ok = write_all(output, data.data(), data.size());
+  if (write_ok)
+    write_ok = fsync(output) == 0;
+  if (close(output) != 0)
+    write_ok = false;
+
+  if (!write_ok || !valid_png(temporary)) {
+    unlink(temporary.c_str());
+    hen_log(ERROR, "[Folders] Temporary image failed validation: %s",
+            destination.c_str());
+    return false;
+  }
+
+  if (rename(temporary.c_str(), destination.c_str()) != 0) {
+    const int error = errno;
+    unlink(temporary.c_str());
+    hen_log(ERROR, "[Folders] Atomic image replacement failed (%d): %s",
+            error, destination.c_str());
+    return false;
+  }
+
   if (!valid_png(destination)) {
-    hen_log(ERROR, "[Folders] Image verification failed: %s",
+    hen_log(ERROR, "[Folders] Image verification failed after rename: %s",
             destination.c_str());
     return false;
   }
