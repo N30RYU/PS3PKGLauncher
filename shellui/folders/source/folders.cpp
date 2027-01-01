@@ -2568,12 +2568,8 @@ bool folder_image_select(size_t index) {
     return false;
   }
 
-  if (!valid_png(destination)) {
-    hen_log(ERROR, "[Folders] Image verification failed after rename: %s",
-            destination.c_str());
-    return false;
-  }
-
+  // The temporary file was fully validated before the atomic rename.
+  // Avoid a post-rename failure path that could no longer restore the old file.
   hen_log(INFO, "[Folders] Custom image saved: %s", destination.c_str());
 
   folder_image_target = 0;
@@ -2581,6 +2577,7 @@ bool folder_image_select(size_t index) {
   folder_image_entries.clear();
   folder_image_source.clear();
 
+  refresh_game_icons();
   refresh_home_folders();
   return true;
 }
