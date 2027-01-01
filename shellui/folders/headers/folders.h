@@ -88,6 +88,7 @@ void poll_folder_delete();
 void open_folder_delete_prompt();
 bool folder_image_begin_game(const std::string &title);
 bool folder_image_begin_folder();
+bool folder_image_begin_folder(const std::string &name);
 void folder_image_set_source(int usb_index);
 void folder_image_add_usb(int usb_index);
 std::vector<std::string> folder_image_files();
