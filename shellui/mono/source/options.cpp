@@ -758,19 +758,19 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
 
     if (folder_title.starts_with("NEXF")) {
       add_option_entry(inst, array, "MENU_ID_FOLDER_IMAGE",
-                       "★ Change Folder Image",
+                       ("★ " + folder_text("change_folder_image")).c_str(),
                        std::string(NAME) + "?FolderImage" + suffix, action,
                        nullptr, true);
       add_option_entry(inst, array, "MENU_ID_FOLDER_RENAME",
-                       "★ Rename Folder",
+                       ("★ " + folder_text("rename_folder")).c_str(),
                        std::string(NAME) + "?FolderRename" + suffix, action,
                        nullptr, true);
       add_option_entry(inst, array, "MENU_ID_FOLDER_DELETE",
-                       "★ Delete Folder",
+                       ("★ " + folder_text("delete_folder")).c_str(),
                        std::string(NAME) + "?FolderDelete" + suffix, action,
                        nullptr, true);
       add_option_entry(inst, array, "MENU_ID_FOLDER_ORDER",
-                       "★ Edit Folder Order",
+                       ("★ " + folder_text("edit_folder_order")).c_str(),
                        std::string(NAME) + "?FolderOrder" + suffix, action,
                        nullptr, true);
     } else {
@@ -804,9 +804,9 @@ void create_json_detour(MonoObject *inst, MonoObject *array, MonoString *id,
       // PFM owns the contextual game menu: preserve nexHEN's native rename
       // implementation, but do not expose unrelated update/cheat actions.
       if (already_in_folder) {
-        add_option_entry(inst, array, "MENU_ID_RENAME_TITLE", "★ Rename",
+        add_option_entry(inst, array, "MENU_ID_RENAME_TITLE", ("★ " + folder_text("rename")).c_str(),
                          rename_option_uri(title), actionId, subMenu, enable);
-        add_option_entry(inst, array, "MENU_ID_FOLDER_IMAGE", "★ Change Image",
+        add_option_entry(inst, array, "MENU_ID_FOLDER_IMAGE", ("★ " + folder_text("change_image")).c_str(),
                          std::string(NAME) + "?FolderImage&titleid=" + title,
                          actionId, subMenu, true);
         for (const FolderOption &option : folder_actions)
