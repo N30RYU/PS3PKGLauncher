@@ -166,10 +166,11 @@ std::string folder_text_impl(const char *key) {
     if (sceSystemServiceParamGetInt(1, &language) != 0)
       language = 1;
     switch (language) {
-    case 3: return 1; // Spanish
-    case 2: return 2; // French
+    case 3: case 20: return 1; // Spanish, including Latin America
+    case 2: case 22: return 2; // French, including Canada
     case 5: return 3; // Italian
     case 4: return 4; // German
+    case 18: return 0; // English UK
     default: return 0; // English fallback
     }
   }();
