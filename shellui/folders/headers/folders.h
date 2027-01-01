@@ -27,7 +27,7 @@ bool hook_rn_scripts(MonoImage *image);
 bool home_folders_active();
 bool rn_scripts_adopted();
 
-enum class FolderUri { NotOurs, Done, OpenRename, OpenPick, OpenEdit, OpenImage, OpenDelete };
+enum class FolderUri { NotOurs, Done, OpenRename, OpenPick, OpenEdit, OpenImage, OpenDelete, OpenOrder };
 enum class FolderMenuStep { None, Start, Drop };
 
 struct FolderOption {
@@ -53,6 +53,9 @@ inline constexpr char kFolderEditPage[] = "folder_edit";
 inline constexpr char kFolderGamesPage[] = "folder_games";
 inline constexpr char kFolderGamePage[] = "folder_game";
 inline constexpr char kFolderImagePage[] = "folder_image";
+inline constexpr char kFolderOrderPage[] = "folder_order";
+inline constexpr char kFolderOrderKey[] = "folder_order";
+inline constexpr char kFolderOrderPrefix[] = "id_folder_order_";
 inline constexpr char kFolderImageKey[] = "folder_image";
 inline constexpr char kFolderGamesKey[] = "folder_games";
 inline constexpr char kFolderGameKey[] = "folder_game";
@@ -71,6 +74,8 @@ FolderMenuStep folder_menu_step(const std::string &title,
                                 std::string *folder_title);
 void remember_folder_options(const std::string &title);
 std::vector<FolderSummary> folder_list();
+bool folder_order_move(int slot, int delta);
+std::string folder_order_xml();
 void pick_new_folder();
 void folder_draft_begin(int slot);
 FolderDraftView folder_draft();
