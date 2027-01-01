@@ -2543,7 +2543,6 @@ bool folder_image_restore() {
       return false;
     }
 
-    restore_title_name(title);
   } else if (folder_image_target == 2) {
     const std::string safe = folder_custom_name(folder_image_target_id);
     if (safe.empty())
