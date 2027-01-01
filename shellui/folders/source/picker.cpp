@@ -33,7 +33,6 @@ along with this program; see the file COPYING. If not, see
 static std::string folder_games(const std::vector<std::string> &titles) {
   constexpr size_t kShown = 4;
   std::string text =
-  std::string text =
       std::to_string(titles.size()) + " " +
       folder_text(titles.size() == 1 ? "game" : "games");
   for (size_t i = 0; i < titles.size() && i < kShown; i++)
