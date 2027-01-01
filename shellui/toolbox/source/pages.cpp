@@ -708,19 +708,17 @@ void handle_pad_buttons() {
     return;
 
   if (current_page_id(manager.get()) == "id_folder_image") {
-    MonoRoot focused(call_method(manager.get(), "GetFocusedMenuItem", 0));
     if (down & kPadSquare) {
       for (int usb = 0; usb < 8; ++usb)
         folder_image_add_usb(usb);
-      if (focused.get())
-        queue_page_refresh(focused.get(), "folder_image");
+      refresh_page_rows(manager.get());
       return;
     }
     if (down & kPadTriangle) {
       if (folder_image_restore())
         close_folder_pages(1);
-      else if (focused.get())
-        queue_page_refresh(focused.get(), "folder_image");
+      else
+        refresh_page_rows(manager.get());
       return;
     }
   }
