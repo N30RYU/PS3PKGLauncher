@@ -27,7 +27,7 @@ bool hook_rn_scripts(MonoImage *image);
 bool home_folders_active();
 bool rn_scripts_adopted();
 
-enum class FolderUri { NotOurs, Done, OpenRename, OpenPick, OpenEdit, OpenImage };
+enum class FolderUri { NotOurs, Done, OpenRename, OpenPick, OpenEdit, OpenImage, OpenDelete };
 enum class FolderMenuStep { None, Start, Drop };
 
 struct FolderOption {
@@ -85,6 +85,7 @@ bool folder_delete_prepare();
 bool folder_delete_confirm();
 void folder_delete_cancel();
 void poll_folder_delete();
+void open_folder_delete_prompt();
 bool folder_image_begin_game(const std::string &title);
 bool folder_image_begin_folder();
 void folder_image_set_source(int usb_index);
