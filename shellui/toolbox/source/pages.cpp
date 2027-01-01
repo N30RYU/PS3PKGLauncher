@@ -681,11 +681,11 @@ void sync_footer_hints() {
                  folder_image ? folder_text("restore_original").c_str() : nullptr);
   set_scene_hint(scene.get(), "L1",
                  tabs     ? "Previous File"
-                 : wanted ? "Move Up"
+                 : wanted ? folder_text("move_up").c_str()
                           : nullptr);
   set_scene_hint(scene.get(), "R1",
                  tabs     ? "Next File"
-                 : wanted ? "Move Down"
+                 : wanted ? folder_text("move_down").c_str()
                           : nullptr);
 }
 
