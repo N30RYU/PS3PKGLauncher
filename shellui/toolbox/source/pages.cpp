@@ -73,7 +73,8 @@ static std::vector<std::string> page_row_ids(MonoObject *page) {
 static bool movable_row(const std::string &id) {
   std::string prefix, key;
 
-  return payload_row_key(id, prefix, key) || overlay_row_number(id) >= 0;
+  return payload_row_key(id, prefix, key) || overlay_row_number(id) >= 0 ||
+         id.starts_with(kFolderOrderPrefix);
 }
 
 static std::vector<std::string> live_payload_rows(MonoObject *element) {
@@ -119,6 +120,13 @@ static bool move_payload_row(MonoObject *manager, MonoObject *element,
                              const std::string &id, bool up) {
   if (!movable_row(id))
     return false;
+
+  if (id.starts_with(kFolderOrderPrefix)) {
+    const int slot = std::atoi(id.c_str() + strlen(kFolderOrderPrefix));
+    if (folder_order_move(slot, up ? -1 : 1))
+      queue_page_refresh(element, kFolderOrderKey);
+    return true;
+  }
 
   const bool overlay = overlay_row_number(id) >= 0;
   const auto rows = live_payload_rows(element);
@@ -894,6 +902,9 @@ static bool page_resource_for(const std::string &page, const char **file,
     sort_file = kFolderSortFile + std::to_string(folder_draft().slot) + ".xml";
     *file = sort_file.c_str();
     *root = kFolderSortPage;
+  } else if (page == kFolderOrderKey) {
+    *file = "folder_order.xml";
+    *root = "id_folder_order";
   } else if (page == kFolderGamesKey) {
     *file = "folder_games.xml";
     *root = "id_folder_games";
@@ -1029,6 +1040,8 @@ static bool generate_page_xml(const std::string &page, std::string &xml) {
     xml = overlay_order_xml();
   else if (page == kFolderSortKey)
     xml = folder_sort_xml();
+  else if (page == kFolderOrderKey)
+    xml = folder_order_xml();
   else if (page == kFolderEditKey)
     xml = folder_edit_xml();
   else if (page == kFolderGamesKey)
