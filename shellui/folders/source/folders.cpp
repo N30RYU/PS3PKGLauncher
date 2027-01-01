@@ -963,7 +963,7 @@ std::vector<FolderOption> folder_options(const std::string &title) {
     hen_log(DEBUG, "[Folders] Options for %s: it is in %s, offering Remove",
             title.c_str(), folders[current].name.c_str());
     options.push_back({"MENU_ID_FOLDER_REMOVE",
-                       "★ Remove from " + folders[current].name,
+                       "★ " + folder_text("remove_from_folder") + " " + folders[current].name,
                        prefix + "Remove" + suffix});
     return options;
   }
@@ -971,7 +971,7 @@ std::vector<FolderOption> folder_options(const std::string &title) {
   hen_log(DEBUG, "[Folders] Options for %s: in no folder, offering Add (%s)",
           title.c_str(), describe_folders(folders).c_str());
   options.push_back(
-      {"MENU_ID_FOLDER_PICK", "★ Add to Folder", prefix + "Pick" + suffix});
+      {"MENU_ID_FOLDER_PICK", "★ " + folder_text("add_folder"), prefix + "Pick" + suffix});
 
   return options;
 }
