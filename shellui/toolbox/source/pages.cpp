@@ -661,8 +661,17 @@ void sync_footer_hints() {
 
   const bool tabs = cheats && cheat_tab_count() > 1;
 
+  const bool folder_image = page == "id_folder_image";
   set_scene_hint(scene.get(), "Square",
-                 queue_target(id).empty() ? nullptr : "Remove");
+                 folder_image ? "Add USB Images"
+                 : !queue_target(id).empty() ? "Remove"
+                                              : nullptr);
+  set_scene_hint(scene.get(), "Cross",
+                 folder_image ? "Select Image" : nullptr);
+  set_scene_hint(scene.get(), "Circle",
+                 folder_image ? "Back" : nullptr);
+  set_scene_hint(scene.get(), "Triangle",
+                 folder_image ? "Restore Original" : nullptr);
   set_scene_hint(scene.get(), "L1",
                  tabs     ? "Previous File"
                  : wanted ? "Move Up"
@@ -690,6 +699,24 @@ void handle_pad_buttons() {
 
   if (!manager.get())
     return;
+
+  if (current_page_id(manager.get()) == "id_folder_image") {
+    MonoRoot focused(call_method(manager.get(), "GetFocusedMenuItem", 0));
+    if (down & kPadSquare) {
+      for (int usb = 0; usb < 8; ++usb)
+        folder_image_add_usb(usb);
+      if (focused.get())
+        queue_page_refresh(focused.get(), "folder_image");
+      return;
+    }
+    if (down & kPadTriangle) {
+      if (folder_image_restore())
+        close_folder_pages(1);
+      else if (focused.get())
+        queue_page_refresh(focused.get(), "folder_image");
+      return;
+    }
+  }
 
   if (down & kPadSquare) {
     MonoRoot row(call_method(manager.get(), "GetFocusedMenuItem", 0));
