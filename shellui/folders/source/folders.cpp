@@ -37,6 +37,8 @@ along with this program; see the file COPYING. If not, see
 #include "utilities.h"
 
 #include <algorithm>
+#include <cctype>
+#include <cstring>
 #include <cerrno>
 #include <atomic>
 #include <chrono>
