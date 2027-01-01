@@ -46,11 +46,11 @@ static std::string folder_games(const std::vector<std::string> &titles) {
 
 std::string folder_pick_xml() {
   XMLDocument doc;
-  XMLElement *list = begin_settings_doc(doc, "id_folder_pick", "Add to Folder");
+  XMLElement *list = begin_settings_doc(doc, "id_folder_pick", folder_text("add_folder"));
   std::vector<FolderSummary> folders = folder_list();
 
   add_row(doc, list, "button", std::string(kFolderPickPrefix) + "new",
-          "Add to New Folder", "", "folder_add");
+          folder_text("add_new_folder"), "", "folder_add");
 
   bool any = false;
 
@@ -58,7 +58,7 @@ std::string folder_pick_xml() {
     any = any || folder_matches_pick(folder);
 
   if (any)
-    add_label(doc, list, "id_folder_existing", "Add to Existing Folder");
+    add_label(doc, list, "id_folder_existing", folder_text("add_existing_folder"));
 
   for (size_t i = 0; i < folders.size(); i++) {
     if (!folder_matches_pick(folders[i]))
@@ -97,11 +97,11 @@ std::string folder_edit_xml() {
   XMLDocument doc;
   FolderDraftView draft = folder_draft();
   XMLElement *list =
-      begin_settings_doc(doc, "id_folder_edit", "Edit Folder");
+      begin_settings_doc(doc, "id_folder_edit", folder_text("edit_folder_order"));
 
   if (!draft.active || !draft.edit) {
     add_label(doc, list, "id_folder_edit_inactive",
-              "No folder is currently selected for editing.");
+              folder_text("no_folder_selected"));
     return print_settings_doc(doc);
   }
 
@@ -109,13 +109,13 @@ std::string folder_edit_xml() {
             "Folder: " + draft.folder);
 
   add_row(doc, list, "button", "id_folder_edit_rename",
-          "Rename Folder", draft.folder, nullptr);
+          folder_text("rename_folder"), draft.folder, nullptr);
 
   add_row(doc, list, "button", "id_folder_edit_open_games",
-          "Edit Games", "Manage, rename and reorder games", nullptr);
+          folder_text("edit_games"), folder_text("manage_games_hint"), nullptr);
 
   add_row(doc, list, "button", "id_folder_edit_change_image",
-          "Change Folder Image", "Choose an image from USB or internal storage",
+          folder_text("change_folder_image"), folder_text("image_source_hint"),
           nullptr);
 
   add_row(doc, list, "button", "id_folder_edit_delete",
@@ -134,11 +134,11 @@ std::string folder_games_xml() {
   XMLDocument doc;
   FolderDraftView draft = folder_draft();
   XMLElement *list =
-      begin_settings_doc(doc, "id_folder_games", "Edit Games");
+      begin_settings_doc(doc, "id_folder_games", folder_text("edit_games"));
 
   if (!draft.active || !draft.edit) {
     add_label(doc, list, "id_folder_games_inactive",
-              "No folder is currently selected for editing.");
+              folder_text("no_folder_selected"));
     return print_settings_doc(doc);
   }
 
@@ -161,7 +161,7 @@ std::string folder_games_xml() {
   }
 
   add_row(doc, list, "button", "id_folder_games_save",
-          "Save Changes", "Save the current folder game list", nullptr);
+          folder_text("save_changes"), folder_text("save_changes_hint"), nullptr);
 
   return print_settings_doc(doc);
 }
@@ -171,11 +171,11 @@ std::string folder_game_xml() {
   FolderDraftView draft = folder_draft();
   const std::string selected = folder_game_selected();
   XMLElement *list =
-      begin_settings_doc(doc, "id_folder_game", "Edit Game");
+      begin_settings_doc(doc, "id_folder_game", folder_text("edit_game"));
 
   if (!draft.active || !draft.edit || selected.empty()) {
     add_label(doc, list, "id_folder_game_inactive",
-              "No game is currently selected.");
+              folder_text("no_game_selected"));
     return print_settings_doc(doc);
   }
 
@@ -183,7 +183,7 @@ std::string folder_game_xml() {
 
   if (it == draft.titles.end()) {
     add_label(doc, list, "id_folder_game_missing",
-              "The selected game is no longer in this folder.");
+              folder_text("game_missing"));
     return print_settings_doc(doc);
   }
 
@@ -195,27 +195,27 @@ std::string folder_game_xml() {
   add_label(doc, list, "id_folder_game_name", display);
   add_label(doc, list, "id_folder_game_titleid", selected);
   add_label(doc, list, "id_folder_game_position",
-            "Position: " +
+            folder_text("position") + ": " +
                 std::to_string(std::distance(draft.titles.begin(), it) + 1) +
                 " / " + std::to_string(draft.titles.size()));
 
   add_row(doc, list, "button", "id_folder_game_rename",
-          "Rename Game", "Set a custom game name", nullptr);
+          folder_text("rename_game"), folder_text("rename_game_hint"), nullptr);
 
   add_row(doc, list, "button", "id_folder_game_restore",
-          "Restore Game", "Restore original name and preserve custom image", nullptr);
+          folder_text("restore_game"), folder_text("restore_game_hint"), nullptr);
 
   add_row(doc, list, "button", "id_folder_game_change_image",
-          "Change Game Image", "Choose a PNG from USB or internal storage", nullptr);
+          folder_text("change_image"), folder_text("image_source_hint"), nullptr);
 
   add_row(doc, list, "button", "id_folder_game_move_up",
-          "Move Up", "Move this game one position up", nullptr);
+          folder_text("move_up"), folder_text("move_up_hint"), nullptr);
 
   add_row(doc, list, "button", "id_folder_game_move_down",
-          "Move Down", "Move this game one position down", nullptr);
+          folder_text("move_down"), folder_text("move_down_hint"), nullptr);
 
   add_row(doc, list, "button", "id_folder_game_remove",
-          "Remove from Folder", "Remove this game from the current folder", nullptr);
+          folder_text("remove_from_folder"), folder_text("remove_from_folder_hint"), nullptr);
 
   return print_settings_doc(doc);
 }
@@ -224,16 +224,16 @@ std::string folder_game_xml() {
 std::string folder_image_xml() {
   XMLDocument doc;
   XMLElement *list =
-      begin_settings_doc(doc, "id_folder_image", "Choose Image");
+      begin_settings_doc(doc, "id_folder_image", folder_text("choose_image"));
 
   add_label(doc, list, "id_folder_image_sources",
-            "Internal images are loaded automatically.");
+            folder_text("internal_images_auto"));
 
   std::vector<std::string> images = folder_image_files();
 
   if (images.empty()) {
     add_label(doc, list, "id_folder_image_empty",
-              "Choose a source containing valid PNG images.");
+              folder_text("no_images"));
   } else {
     add_label(doc, list, "id_folder_image_files",
               std::to_string(images.size()) + " PNG image(s)");
@@ -290,11 +290,11 @@ std::string folder_image_xml() {
 std::string folder_order_xml() {
   XMLDocument doc;
   XMLElement *list =
-      begin_settings_doc(doc, "id_folder_order", "Edit Folder Order");
+      begin_settings_doc(doc, "id_folder_order", folder_text("edit_folder_order"));
   const std::vector<FolderSummary> folders = folder_list();
 
   add_label(doc, list, "id_folder_order_hint",
-            "Use L1/R1 to move folders. Changes are saved immediately.");
+            folder_text("use_l1_r1"));
 
   for (size_t i = 0; i < folders.size(); ++i) {
     const FolderSummary &folder = folders[i];
@@ -318,7 +318,7 @@ std::string folder_sort_xml() {
   FolderDraftView draft = folder_draft();
   XMLElement *list =
       begin_settings_doc(doc, kFolderSortPage,
-                         draft.edit ? "Edit Folder" : "Add to Existing Folder");
+                         draft.edit ? folder_text("edit_folder_order") : folder_text("add_existing_folder"));
 
   if (!draft.active) {
     add_label(doc, list, "id_folder_draft_none",
