@@ -2213,6 +2213,13 @@ int folder_draft_swap(int slot, int delta) {
       target >= count)
     return -1;
 
+  // Add-to-folder is still a draft; do not persist a pending membership change
+  // until the user confirms it. Existing-folder edits are saved per move.
+  if (!draft.edit) {
+    std::swap(draft.titles[slot], draft.titles[target]);
+    return target;
+  }
+
   std::vector<Folder> folders = load_folders();
   int index = -1;
   for (size_t i = 0; i < folders.size(); i++)
