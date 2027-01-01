@@ -800,6 +800,9 @@ static bool route_boot(MonoString *uri, int opt,
   case FolderUri::OpenEdit:
     open_folder_page(kFolderEditPage);
     return true;
+  case FolderUri::OpenImage:
+    open_folder_page(kFolderImagePage);
+    return true;
   case FolderUri::NotOurs:
     break;
   }
