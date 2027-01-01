@@ -75,7 +75,7 @@ FolderMenuStep folder_menu_step(const std::string &title,
                                 std::string *folder_title);
 void remember_folder_options(const std::string &title);
 std::vector<FolderSummary> folder_list();
-bool folder_order_move(int slot, int delta);
+bool folder_order_move(const std::string &safe_name, int delta);
 std::string folder_order_xml();
 void pick_new_folder();
 void folder_draft_begin(int slot);
