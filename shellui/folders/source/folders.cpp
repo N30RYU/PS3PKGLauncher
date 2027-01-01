@@ -2432,9 +2432,13 @@ bool folder_image_restore() {
         const std::string name =
             title + (suffix ? "_" + std::to_string(suffix) : "") + ".png";
         const std::string destination = std::string(kPfmImages) + name;
-        if (rename(source.c_str(), destination.c_str()) == 0) {
-          preserved = true;
-          break;
+        if (link(source.c_str(), destination.c_str()) == 0) {
+          if (unlink(source.c_str()) == 0) {
+            preserved = true;
+            break;
+          }
+          unlink(destination.c_str());
+          return false;
         }
         if (errno != EEXIST)
           return false;
