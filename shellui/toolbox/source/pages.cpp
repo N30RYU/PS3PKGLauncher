@@ -894,6 +894,15 @@ static bool page_resource_for(const std::string &page, const char **file,
     sort_file = kFolderSortFile + std::to_string(folder_draft().slot) + ".xml";
     *file = sort_file.c_str();
     *root = kFolderSortPage;
+  } else if (page == kFolderGamesKey) {
+    *file = "folder_games.xml";
+    *root = "id_folder_games";
+  } else if (page == kFolderGameKey) {
+    *file = "folder_game.xml";
+    *root = "id_folder_game";
+  } else if (page == kFolderImageKey) {
+    *file = "folder_image.xml";
+    *root = "id_folder_image";
   } else if (page.starts_with(kPackageSourceFile)) {
     static std::string source_file;
     static std::string source_root;
@@ -1022,6 +1031,12 @@ static bool generate_page_xml(const std::string &page, std::string &xml) {
     xml = folder_sort_xml();
   else if (page == kFolderEditKey)
     xml = folder_edit_xml();
+  else if (page == kFolderGamesKey)
+    xml = folder_games_xml();
+  else if (page == kFolderGameKey)
+    xml = folder_game_xml();
+  else if (page == kFolderImageKey)
+    xml = folder_image_xml();
   else if (page.starts_with(kPackageSourceFile))
     xml = package_source_xml(page.substr(strlen(kPackageSourceFile)));
   else if (page.starts_with(kPluginAutoFile))
