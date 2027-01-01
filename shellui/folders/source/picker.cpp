@@ -124,8 +124,8 @@ std::string folder_edit_xml() {
           nullptr);
 
   add_label(doc, list, "id_folder_edit_games",
-            std::to_string(draft.titles.size()) +
-                (draft.titles.size() == 1 ? " game" : " games"));
+            std::to_string(draft.titles.size()) + " " +
+                folder_text(draft.titles.size() == 1 ? "game" : "games"));
 
   return print_settings_doc(doc);
 }
@@ -302,8 +302,8 @@ std::string folder_order_xml() {
         add_row(doc, list, "button",
                 std::string(kFolderOrderPrefix) + std::to_string(i),
                 folder.name,
-                std::to_string(folder.titles.size()) +
-                    (folder.titles.size() == 1 ? " game" : " games"),
+                std::to_string(folder.titles.size()) + " " +
+                    folder_text(folder.titles.size() == 1 ? "game" : "games"),
                 nullptr);
     const std::string icon = folder_icon(folder.titles, folder.name);
     if (!icon.empty())
