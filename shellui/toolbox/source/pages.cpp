@@ -116,6 +116,8 @@ static bool queue_overlay_rows(const std::vector<std::string> &ids) {
   return true;
 }
 
+void queue_page_refresh(MonoObject *element, const char *page);
+
 static bool move_payload_row(MonoObject *manager, MonoObject *element,
                              const std::string &id, bool up) {
   if (!movable_row(id))
