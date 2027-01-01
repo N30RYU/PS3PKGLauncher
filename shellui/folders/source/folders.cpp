@@ -958,6 +958,9 @@ FolderUri handle_folder_uri(const std::string &uri) {
       return FolderUri::Done;
 
     const std::string folder_name = summaries[slot].name;
+    if (action.starts_with("Order"))
+      return FolderUri::OpenOrder;
+
     if (action.starts_with("Image"))
       return folder_image_begin_folder(folder_name) ? FolderUri::OpenImage
                                                      : FolderUri::Done;
